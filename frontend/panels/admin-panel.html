@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LHMS - Admin Dashboard</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #f1c40f;
+            --danger-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+        }
+
+        body {
+            background-color: #f5f6fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: var(--primary-color);
+            color: white;
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+        }
+
+        .sidebar .logo {
+            padding: 15px 0;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar .nav-link {
+            color: white;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            width: 25px;
+            text-align: center;
+            margin-right: 10px;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stats-card i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .table-container h4 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .btn-action {
+            padding: 5px 10px;
+            margin: 0 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <h4><i class="fas fa-hospital-alt"></i> LHMS Admin</h4>
+            </div>
+            <nav>
+                <a href="#overview" class="nav-link active">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="#doctors" class="nav-link">
+                    <i class="fas fa-user-md"></i> Doctors
+                </a>
+                <a href="#patients" class="nav-link">
+                    <i class="fas fa-user-injured"></i> Patients
+                </a>
+                <a href="#staff" class="nav-link">
+                    <i class="fas fa-user-nurse"></i> Staff
+                </a>
+                <a href="#appointments" class="nav-link">
+                    <i class="fas fa-calendar-check"></i> Appointments
+                </a>
+                <a href="#settings" class="nav-link">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+                <a href="#" class="nav-link" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Welcome Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2>Welcome, Admin</h2>
+                    <p class="text-muted">Here's what's happening at your hospital today</p>
+                </div>
+                <div class="text-end">
+                    <p class="mb-0"><strong>Today's Date:</strong> <span id="currentDate"></span></p>
+                    <p class="mb-0"><strong>Time:</strong> <span id="currentTime"></span></p>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <i class="fas fa-user-md text-primary"></i>
+                        <h3 id="totalDoctors">0</h3>
+                        <p class="text-muted mb-0">Total Doctors</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <i class="fas fa-user-injured text-success"></i>
+                        <h3 id="totalPatients">0</h3>
+                        <p class="text-muted mb-0">Total Patients</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <i class="fas fa-user-nurse text-info"></i>
+                        <h3 id="totalStaff">0</h3>
+                        <p class="text-muted mb-0">Total Staff</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <i class="fas fa-calendar-check text-warning"></i>
+                        <h3 id="totalAppointments">0</h3>
+                        <p class="text-muted mb-0">Today's Appointments</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Doctors List -->
+            <div class="table-container">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4>Doctors List</h4>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDoctorModal">
+                        <i class="fas fa-plus"></i> Add Doctor
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Doctor ID</th>
+                                <th>Name</th>
+                                <th>Specialization</th>
+                                <th>Contact</th>
+                                <th>License No.</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doctorsList">
+                            <!-- Doctors will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Add Doctor Modal -->
+            <div class="modal fade" id="addDoctorModal">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Add New Doctor</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="addDoctorForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" name="name" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Specialization</label>
+                                    <select class="form-select" name="specialization" required>
+                                        <option value="">Select Specialization</option>
+                                        <option value="Cardiologist">Cardiologist</option>
+                                        <option value="Neurologist">Neurologist</option>
+                                        <option value="Pediatrician">Pediatrician</option>
+                                        <option value="Orthopedic">Orthopedic</option>
+                                        <option value="Dermatologist">Dermatologist</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Contact Number</label>
+                                    <input type="tel" class="form-control" name="contact" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" name="email" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">License Number</label>
+                                    <input type="text" class="form-control" name="licenseNumber" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Qualification</label>
+                                    <input type="text" class="form-control" name="qualification" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Experience (Years)</label>
+                                    <input type="number" class="form-control" name="experience" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Consultation Fee</label>
+                                    <input type="number" class="form-control" name="consultationFee" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Add Doctor</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View Doctor Modal -->
+            <div class="modal fade" id="viewDoctorModal">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Doctor Details</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="doctorDetails">
+                                <!-- Doctor details will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointments List -->
+            <div class="table-container mt-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4>Today's Appointments</h4>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAppointmentModal">
+                        <i class="fas fa-plus"></i> Add Appointment
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Patient Name</th>
+                                <th>Doctor</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointmentsList">
+                            <!-- Appointments will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Patients -->
+            <div class="table-container mt-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4>Recent Patients</h4>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addPatientModal">
+                        <i class="fas fa-plus"></i> Add Patient
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Patient Name</th>
+                                <th>Age</th>
+                                <th>Contact</th>
+                                <th>Last Visit</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientsList">
+                            <!-- Patients will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Staff List -->
+            <div class="table-container mt-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4>Hospital Staff</h4>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addStaffModal">
+                        <i class="fas fa-plus"></i> Add Staff
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Staff ID</th>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th>Department</th>
+                                <th>Contact</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staffList">
+                            <!-- Staff will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Patient Modal -->
+    <div class="modal fade" id="addPatientModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Patient</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addPatientForm">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Age</label>
+                            <input type="number" class="form-control" name="age" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Contact Number</label>
+                            <input type="tel" class="form-control" name="contact" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" name="address" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Patient</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Appointment Modal -->
+    <div class="modal fade" id="addAppointmentModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Appointment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addAppointmentForm">
+                        <div class="mb-3">
+                            <label class="form-label">Patient Name</label>
+                            <select class="form-select" name="patient" required>
+                                <!-- Will be populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Doctor</label>
+                            <select class="form-select" name="doctor" required>
+                                <!-- Will be populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" name="date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Time</label>
+                            <input type="time" class="form-control" name="time" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Schedule Appointment</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Staff Modal -->
+    <div class="modal fade" id="addStaffModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Staff</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addStaffForm">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Role</label>
+                            <select class="form-select" name="role" required>
+                                <option value="">Select Role</option>
+                                <option value="Nurse">Nurse</option>
+                                <option value="Receptionist">Receptionist</option>
+                                <option value="Lab Technician">Lab Technician</option>
+                                <option value="Pharmacist">Pharmacist</option>
+                                <option value="Ward Boy">Ward Boy</option>
+                                <option value="Security">Security</option>
+                                <option value="Housekeeping">Housekeeping</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Department</label>
+                            <select class="form-select" name="department" required>
+                                <option value="">Select Department</option>
+                                <option value="Emergency">Emergency</option>
+                                <option value="OPD">OPD</option>
+                                <option value="ICU">ICU</option>
+                                <option value="Laboratory">Laboratory</option>
+                                <option value="Pharmacy">Pharmacy</option>
+                                <option value="General Ward">General Ward</option>
+                                <option value="Administration">Administration</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Contact Number</label>
+                            <input type="tel" class="form-control" name="contact" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" name="address" rows="2"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Staff</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize data in localStorage if not exists
+        if (!localStorage.getItem('doctors')) {
+            localStorage.setItem('doctors', JSON.stringify([
+                {
+                    id: 'DOC001',
+                    name: 'Dr. Rajesh Kumar',
+                    specialization: 'Cardiologist',
+                    contact: '+91 98765 43210',
+                    email: 'rajesh.k@hospital.com',
+                    licenseNumber: 'MCI123456',
+                    status: 'active',
+                    experience: '15 years',
+                    qualification: 'MBBS, MD (Cardiology)',
+                    availableDays: 'Mon-Fri',
+                    consultationFee: '1000'
+                },
+                {
+                    id: 'DOC002',
+                    name: 'Dr. Priya Sharma',
+                    specialization: 'Neurologist',
+                    contact: '+91 98765 43211',
+                    email: 'priya.s@hospital.com',
+                    licenseNumber: 'MCI123457',
+                    status: 'active',
+                    experience: '10 years',
+                    qualification: 'MBBS, MD (Neurology)',
+                    availableDays: 'Mon-Sat',
+                    consultationFee: '1200'
+                }
+            ]));
+        }
+
+        if (!localStorage.getItem('patients')) {
+            localStorage.setItem('patients', JSON.stringify([
+                { id: 1, name: 'Amit Patel', age: 45, contact: '+91 98765 43212', lastVisit: '2024-02-19' },
+                { id: 2, name: 'Sneha Verma', age: 32, contact: '+91 98765 43213', lastVisit: '2024-02-18' }
+            ]));
+        }
+
+        if (!localStorage.getItem('adminAppointments')) {
+            localStorage.setItem('adminAppointments', JSON.stringify([
+                { id: 1, patient: 'Amit Patel', doctor: 'Dr. Rajesh Kumar', date: '2024-02-20', time: '10:00', status: 'scheduled' },
+                { id: 2, patient: 'Sneha Verma', doctor: 'Dr. Priya Sharma', date: '2024-02-20', time: '11:30', status: 'scheduled' }
+            ]));
+        }
+
+        // Initialize staff data if not exists
+        if (!localStorage.getItem('hospitalStaff')) {
+            localStorage.setItem('hospitalStaff', JSON.stringify([
+                {
+                    id: 'STF001',
+                    name: 'Priya Sharma',
+                    role: 'Nurse',
+                    department: 'Emergency',
+                    contact: '+91 98765 43214',
+                    email: 'priya.s@hospital.com',
+                    status: 'active'
+                },
+                {
+                    id: 'STF002',
+                    name: 'Rahul Kumar',
+                    role: 'Lab Technician',
+                    department: 'Laboratory',
+                    contact: '+91 98765 43215',
+                    email: 'rahul.k@hospital.com',
+                    status: 'active'
+                },
+                {
+                    id: 'STF003',
+                    name: 'Meera Patel',
+                    role: 'Receptionist',
+                    department: 'Administration',
+                    contact: '+91 98765 43216',
+                    email: 'meera.p@hospital.com',
+                    status: 'active'
+                },
+                {
+                    id: 'STF004',
+                    name: 'Suresh Verma',
+                    role: 'Pharmacist',
+                    department: 'Pharmacy',
+                    contact: '+91 98765 43217',
+                    email: 'suresh.v@hospital.com',
+                    status: 'active'
+                },
+                {
+                    id: 'STF005',
+                    name: 'Anita Singh',
+                    role: 'Nurse',
+                    department: 'ICU',
+                    contact: '+91 98765 43218',
+                    email: 'anita.s@hospital.com',
+                    status: 'active'
+                }
+            ]));
+        }
+
+        // Update date and time
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('currentDate').textContent = now.toLocaleDateString();
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString();
+        }
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+
+        // Load dashboard data
+        function loadDashboardData() {
+            const doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+            const patients = JSON.parse(localStorage.getItem('patients') || '[]');
+            const adminAppointments = JSON.parse(localStorage.getItem('adminAppointments') || '[]');
+            const staff = JSON.parse(localStorage.getItem('hospitalStaff') || '[]');
+
+            document.getElementById('totalDoctors').textContent = doctors.length;
+            document.getElementById('totalPatients').textContent = patients.length;
+            document.getElementById('totalStaff').textContent = staff.length;
+            document.getElementById('totalAppointments').textContent = adminAppointments.length;
+
+            // Load doctors list
+            const doctorsList = document.getElementById('doctorsList');
+            doctorsList.innerHTML = '';
+            doctors.forEach(doctor => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${doctor.id}</td>
+                    <td>${doctor.name}</td>
+                    <td>${doctor.specialization}</td>
+                    <td>${doctor.contact}</td>
+                    <td>${doctor.licenseNumber}</td>
+                    <td><span class="status-badge status-${doctor.status}">${doctor.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-info btn-action" onclick="viewDoctor('${doctor.id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-warning btn-action" onclick="editDoctor('${doctor.id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger btn-action" onclick="deleteDoctor('${doctor.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                doctorsList.appendChild(row);
+            });
+
+            // Load appointments list
+            const appointmentsList = document.getElementById('appointmentsList');
+            appointmentsList.innerHTML = '';
+            adminAppointments.forEach(appointment => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${appointment.patient}</td>
+                    <td>${appointment.doctor}</td>
+                    <td>${appointment.date} ${appointment.time}</td>
+                    <td><span class="status-badge status-${appointment.status.toLowerCase()}">${appointment.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-success btn-action" onclick="updateAppointmentStatus('${appointment.id}', 'Confirmed')" 
+                            ${appointment.status !== 'Pending' ? 'disabled' : ''}>
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger btn-action" onclick="updateAppointmentStatus('${appointment.id}', 'Cancelled')"
+                            ${appointment.status === 'Cancelled' ? 'disabled' : ''}>
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <button class="btn btn-sm btn-info btn-action" onclick="viewAppointmentDetails('${appointment.id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                `;
+                appointmentsList.appendChild(row);
+            });
+
+            // Load patients list
+            const patientsList = document.getElementById('patientsList');
+            patientsList.innerHTML = '';
+            patients.forEach(patient => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${patient.name}</td>
+                    <td>${patient.age}</td>
+                    <td>${patient.contact}</td>
+                    <td>${patient.lastVisit}</td>
+                    <td>
+                        <button class="btn btn-sm btn-info btn-action" onclick="editPatient(${patient.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger btn-action" onclick="deletePatient(${patient.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                patientsList.appendChild(row);
+            });
+
+            // Load staff list
+            const staffList = document.getElementById('staffList');
+            staffList.innerHTML = '';
+            staff.forEach(member => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${member.id}</td>
+                    <td>${member.name}</td>
+                    <td>${member.role}</td>
+                    <td>${member.department}</td>
+                    <td>${member.contact}</td>
+                    <td><span class="status-badge status-${member.status}">${member.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-info btn-action" onclick="editStaff('${member.id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger btn-action" onclick="deleteStaff('${member.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                staffList.appendChild(row);
+            });
+        }
+
+        // Add new doctor
+        document.getElementById('addDoctorForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+            const newDoctor = {
+                id: 'DOC' + (doctors.length + 1).toString().padStart(3, '0'),
+                name: formData.get('name'),
+                specialization: formData.get('specialization'),
+                contact: formData.get('contact'),
+                email: formData.get('email'),
+                licenseNumber: formData.get('licenseNumber'),
+                status: 'active',
+                experience: formData.get('experience') + ' years',
+                qualification: formData.get('qualification'),
+                availableDays: 'Mon-Sat',
+                consultationFee: formData.get('consultationFee')
+            };
+            doctors.push(newDoctor);
+            localStorage.setItem('doctors', JSON.stringify(doctors));
+            loadDashboardData();
+            this.reset();
+            document.querySelector('#addDoctorModal .btn-close').click();
+        });
+
+        // Add new patient
+        document.getElementById('addPatientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const patients = JSON.parse(localStorage.getItem('patients') || '[]');
+            const newPatient = {
+                id: patients.length + 1,
+                name: formData.get('name'),
+                age: formData.get('age'),
+                contact: formData.get('contact'),
+                lastVisit: new Date().toISOString().split('T')[0]
+            };
+            patients.push(newPatient);
+            localStorage.setItem('patients', JSON.stringify(patients));
+            loadDashboardData();
+            this.reset();
+            document.querySelector('#addPatientModal .btn-close').click();
+        });
+
+        // Add new appointment
+        document.getElementById('addAppointmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const adminAppointments = JSON.parse(localStorage.getItem('adminAppointments') || '[]');
+            const newAppointment = {
+                id: adminAppointments.length + 1,
+                patient: formData.get('patient'),
+                doctor: formData.get('doctor'),
+                date: formData.get('date'),
+                time: formData.get('time'),
+                status: 'scheduled'
+            };
+            adminAppointments.push(newAppointment);
+            localStorage.setItem('adminAppointments', JSON.stringify(adminAppointments));
+            loadDashboardData();
+            this.reset();
+            document.querySelector('#addAppointmentModal .btn-close').click();
+        });
+
+        // Delete functions
+        function deleteDoctor(doctorId) {
+            if (confirm('Are you sure you want to delete this doctor?')) {
+                const doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+                const updatedDoctors = doctors.filter(doctor => doctor.id !== doctorId);
+                localStorage.setItem('doctors', JSON.stringify(updatedDoctors));
+                loadDashboardData();
+            }
+        }
+
+        function deletePatient(id) {
+            if (confirm('Are you sure you want to delete this patient?')) {
+                const patients = JSON.parse(localStorage.getItem('patients') || '[]');
+                const updatedPatients = patients.filter(patient => patient.id !== id);
+                localStorage.setItem('patients', JSON.stringify(updatedPatients));
+                loadDashboardData();
+            }
+        }
+
+        // View appointment details
+        function viewAppointmentDetails(appointmentId) {
+            const adminAppointments = JSON.parse(localStorage.getItem('adminAppointments') || '[]');
+            const appointment = adminAppointments.find(a => a.id === appointmentId);
+            
+            if (appointment) {
+                alert(`
+                    Appointment Details:
+                    Patient: ${appointment.patient}
+                    Contact: ${appointment.patientContact}
+                    Email: ${appointment.patientEmail}
+                    Doctor: ${appointment.doctor}
+                    Date: ${appointment.date}
+                    Time: ${appointment.time}
+                    Status: ${appointment.status}
+                    Reason: ${appointment.reason}
+                `);
+            }
+        }
+
+        // Update appointment status
+        function updateAppointmentStatus(appointmentId, newStatus) {
+            // Update admin panel appointments
+            const adminAppointments = JSON.parse(localStorage.getItem('adminAppointments') || '[]');
+            const adminAppointment = adminAppointments.find(a => a.id === appointmentId);
+            
+            if (adminAppointment) {
+                adminAppointment.status = newStatus;
+                localStorage.setItem('adminAppointments', JSON.stringify(adminAppointments));
+                
+                // Also update patient's appointment list
+                const patientAppointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+                const patientAppointment = patientAppointments.find(a => a.id === appointmentId);
+                
+                if (patientAppointment) {
+                    patientAppointment.status = newStatus;
+                    localStorage.setItem('appointments', JSON.stringify(patientAppointments));
+                }
+                
+                loadDashboardData();
+                alert(`Appointment status updated to ${newStatus}`);
+            }
+        }
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = '../index.html';
+            }
+        });
+
+        // Initial load
+        loadDashboardData();
+
+        // Populate appointment form dropdowns
+        document.getElementById('addAppointmentModal').addEventListener('show.bs.modal', function() {
+            const doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+            const patients = JSON.parse(localStorage.getItem('patients') || '[]');
+            
+            const doctorSelect = document.querySelector('#addAppointmentForm select[name="doctor"]');
+            const patientSelect = document.querySelector('#addAppointmentForm select[name="patient"]');
+            
+            doctorSelect.innerHTML = '<option value="">Select Doctor</option>';
+            patientSelect.innerHTML = '<option value="">Select Patient</option>';
+            
+            doctors.forEach(doctor => {
+                doctorSelect.add(new Option(doctor.name, doctor.name));
+            });
+            
+            patients.forEach(patient => {
+                patientSelect.add(new Option(patient.name, patient.name));
+            });
+        });
+
+        // Load staff data
+        function loadStaffData() {
+            const staff = JSON.parse(localStorage.getItem('hospitalStaff') || '[]');
+            const staffList = document.getElementById('staffList');
+            staffList.innerHTML = '';
+
+            staff.forEach(member => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${member.id}</td>
+                    <td>${member.name}</td>
+                    <td>${member.role}</td>
+                    <td>${member.department}</td>
+                    <td>${member.contact}</td>
+                    <td><span class="status-badge status-${member.status}">${member.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-info btn-action" onclick="editStaff('${member.id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger btn-action" onclick="deleteStaff('${member.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                staffList.appendChild(row);
+            });
+
+            // Update staff count in dashboard
+            document.getElementById('totalStaff').textContent = staff.length;
+        }
+
+        // Add new staff
+        document.getElementById('addStaffForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const staff = JSON.parse(localStorage.getItem('hospitalStaff') || '[]');
+            const newStaff = {
+                id: 'STF' + (staff.length + 1).toString().padStart(3, '0'),
+                name: formData.get('name'),
+                role: formData.get('role'),
+                department: formData.get('department'),
+                contact: formData.get('contact'),
+                email: formData.get('email'),
+                address: formData.get('address'),
+                status: 'active'
+            };
+            staff.push(newStaff);
+            localStorage.setItem('hospitalStaff', JSON.stringify(staff));
+            loadDashboardData();
+            this.reset();
+            document.querySelector('#addStaffModal .btn-close').click();
+        });
+
+        // Delete staff
+        function deleteStaff(id) {
+            if (confirm('Are you sure you want to delete this staff member?')) {
+                const staff = JSON.parse(localStorage.getItem('hospitalStaff') || '[]');
+                const updatedStaff = staff.filter(member => member.id !== id);
+                localStorage.setItem('hospitalStaff', JSON.stringify(updatedStaff));
+                loadDashboardData();
+            }
+        }
+
+        // Edit staff
+        function editStaff(id) {
+            const staff = JSON.parse(localStorage.getItem('hospitalStaff') || '[]');
+            const member = staff.find(m => m.id === id);
+            if (member) {
+                alert(`
+                    Staff Details:
+                    ID: ${member.id}
+                    Name: ${member.name}
+                    Role: ${member.role}
+                    Department: ${member.department}
+                    Contact: ${member.contact}
+                    Email: ${member.email}
+                    Status: ${member.status}
+                `);
+            }
+        }
+
+        // View doctor details
+        function viewDoctor(doctorId) {
+            const doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+            const doctor = doctors.find(d => d.id === doctorId);
+            
+            if (doctor) {
+                const detailsHtml = `
+                    <div class="text-center mb-4">
+                        <img src="../assets/images/doctor-avatar.png" class="rounded-circle" width="100">
+                        <h4 class="mt-2">${doctor.name}</h4>
+                        <p class="text-muted">${doctor.specialization}</p>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>ID:</strong> ${doctor.id}</p>
+                            <p><strong>License No:</strong> ${doctor.licenseNumber}</p>
+                            <p><strong>Experience:</strong> ${doctor.experience}</p>
+                            <p><strong>Qualification:</strong> ${doctor.qualification}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Contact:</strong> ${doctor.contact}</p>
+                            <p><strong>Email:</strong> ${doctor.email}</p>
+                            <p><strong>Available Days:</strong> ${doctor.availableDays}</p>
+                            <p><strong>Consultation Fee:</strong> ₹${doctor.consultationFee}</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('doctorDetails').innerHTML = detailsHtml;
+                new bootstrap.Modal(document.getElementById('viewDoctorModal')).show();
+            }
+        }
+
+        // Edit doctor
+        function editDoctor(doctorId) {
+            const doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+            const doctor = doctors.find(d => d.id === doctorId);
+            if (doctor) {
+                // For now, just show the details in an alert
+                // In a real application, you would populate a form for editing
+                alert(`
+                    Doctor Details:
+                    ID: ${doctor.id}
+                    Name: ${doctor.name}
+                    Specialization: ${doctor.specialization}
+                    Contact: ${doctor.contact}
+                    Email: ${doctor.email}
+                    License Number: ${doctor.licenseNumber}
+                    Experience: ${doctor.experience}
+                    Qualification: ${doctor.qualification}
+                    Consultation Fee: ₹${doctor.consultationFee}
+                `);
+            }
+        }
+    </script>
+</body>
+</html> 

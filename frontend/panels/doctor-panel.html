@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Panel - LHMS</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            height: calc(100vh - var(--navbar-height));
+            background-color: #343a40;
+            padding-top: 20px;
+            position: fixed;
+            width: 250px;
+            left: 0;
+            top: var(--navbar-height);
+            z-index: 1000;
+        }
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            display: block;
+        }
+        .sidebar a:hover {
+            background-color: #495057;
+        }
+        .sidebar a.active {
+            background-color: #0d6efd;
+        }
+        .main-content {
+            padding: 20px;
+            margin-left: 250px;
+            padding-top: var(--navbar-height);
+        }
+        .profile-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        :root {
+            --navbar-height: 56px;
+        }
+        body {
+            min-height: 100vh;
+            padding-top: var(--navbar-height);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar">
+                <h4 class="text-white text-center mb-4">Doctor Panel</h4>
+                <a href="#dashboard" class="active"><i class="fas fa-home me-2"></i> Dashboard</a>
+                <a href="#appointments"><i class="fas fa-calendar-check me-2"></i> Appointments</a>
+                <a href="#patients"><i class="fas fa-user-injured me-2"></i> My Patients</a>
+                <a href="#schedule"><i class="fas fa-clock me-2"></i> Schedule</a>
+                <a href="#prescriptions"><i class="fas fa-prescription me-2"></i> Prescriptions</a>
+                <a href="#profile"><i class="fas fa-user-md me-2"></i> Profile</a>
+                <a href="#settings"><i class="fas fa-cog me-2"></i> Settings</a>
+                <a href="../index.html" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i> Logout</a>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 main-content">
+                <div class="profile-section">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <img src="../assets/images/doctor-avatar.png" alt="Doctor" class="img-fluid rounded-circle">
+                        </div>
+                        <div class="col-md-10">
+                            <h2 id="doctorName">Dr. </h2>
+                            <p id="specialization">Specialization: </p>
+                            <p id="licenseNumber">License Number: </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Content -->
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">Today's Appointments</h5>
+                                <h2 class="card-text">8</h2>
+                                <p>Upcoming: 3</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">Total Patients</h5>
+                                <h2 class="card-text">150</h2>
+                                <p>Active: 45</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card bg-info text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">Prescriptions</h5>
+                                <h2 class="card-text">25</h2>
+                                <p>This Week</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Appointments -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Recent Appointments</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Patient Name</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>John Doe</td>
+                                    <td>2024-02-20</td>
+                                    <td>10:00 AM</td>
+                                    <td><span class="badge bg-success">Confirmed</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary">View</button>
+                                        <button class="btn btn-sm btn-danger">Cancel</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Jane Smith</td>
+                                    <td>2024-02-20</td>
+                                    <td>11:30 AM</td>
+                                    <td><span class="badge bg-warning">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary">View</button>
+                                        <button class="btn btn-sm btn-danger">Cancel</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Load doctor information
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (currentUser && currentUser.userType === 'doctor') {
+                document.getElementById('doctorName').textContent = `Dr. ${currentUser.firstName} ${currentUser.lastName}`;
+                document.getElementById('specialization').textContent = `Specialization: ${currentUser.specialization}`;
+                document.getElementById('licenseNumber').textContent = `License Number: ${currentUser.licenseNumber}`;
+            } else {
+                window.location.href = '../index.html';
+            }
+        });
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('currentUser');
+        }
+    </script>
+</body>
+</html> 

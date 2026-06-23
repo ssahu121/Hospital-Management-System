@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles/main.css">
+    <!-- Google Cloud Client Libraries -->
+    <script src="https://apis.google.com/js/api.js"></script>
+    <script src="https://accounts.google.com/gsi/client"></script>
+    <!-- Chatbot CSS -->
+    <style>
+        /* Global Variables and Base Styles */
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #0dcaf0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --text-dark: #343a40;
+            --text-light: #6c757d;
+            --bg-light: #f8f9fa;
+            --border-color: #dee2e6;
+            --navbar-height: 76px;
+        }
+
+        /* Combined Chatbot and UI Styles */
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1040;
+        }
+
+        .chat-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0d6efd, #0099ff);
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+        }
+
+        .chat-container {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 380px;
+            height: 600px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #0d6efd, #0099ff);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header span {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            max-width: 85%;
+            position: relative;
+        }
+
+        .user-message {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 12px 16px;
+            border-radius: 15px 15px 0 15px;
+            margin-left: auto;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .bot-message {
+            background: white;
+            color: #333;
+            padding: 12px 16px;
+            border-radius: 15px 15px 15px 0;
+            margin-right: auto;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 4px solid #0d6efd;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #0d6efd;
+        }
+
+        .quick-replies {
+            padding: 10px 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+
+        .quick-reply-btn {
+            padding: 8px 16px;
+            background: #e3f2fd;
+            color: #1565c0;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .quick-reply-btn:hover {
+            background: #1565c0;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .typing-indicator {
+            padding: 12px 16px;
+            background: white;
+            border-radius: 15px;
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #90a4ae;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1s infinite ease-in-out;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .emergency-message {
+            background: #ffebee !important;
+            color: #c62828 !important;
+            border-left: 4px solid #c62828;
+            animation: emergency-pulse 2s infinite;
+        }
+
+        @keyframes emergency-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(198, 40, 40, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(198, 40, 40, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(198, 40, 40, 0); }
+        }
+
+        .feedback-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 5px;
+            justify-content: flex-end;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .feedback-buttons:hover {
+            opacity: 1;
+        }
+
+        .feedback-btn {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-btn.helpful {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .feedback-btn.not-helpful {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .chat-features {
+            display: flex;
+            gap: 8px;
+            padding: 8px 15px;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+        }
+
+        .feature-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            border-radius: 15px;
+            background: white;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .feature-btn:hover {
+            background: #e3f2fd;
+            color: #1565c0;
+            border-color: #1565c0;
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                width: 100%;
+                height: 100%;
+                right: 0;
+                bottom: 0;
+                border-radius: 0;
+            }
+
+            .chat-button {
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+
+       <!-- Update existing banner style -->
+    <style>
+        .alert-info {
+            background: linear-gradient(135deg, var(--light-blue), white);
+            border-left: 4px solid var(--primary-color);
+        }
+    </style>
+
+    <!-- Update existing footer style -->
+    <style>
+        .footer-bottom {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .copyright-text {
+            color: var(--text-light);
+        }
+
+        .footer-link {
+            color: var(--text-light) !important;
+        }
+
+        .footer-link:hover {
+            color: var(--light-blue) !important;
+        }
+    </style>
+
+       <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-hospital"></i> LHMS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#services">Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <button class="btn btn-light me-2" data-bs-toggle="modal" data-bs-target="#loginModal">Login</button>
+                    <button class="btn btn-outline-light me-2" data-bs-toggle="modal" data-bs-target="#registerModal">Register</button>
+                    </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="display-4 fw-bold">Welcome to LHMS</h1>
+                    <p class="lead">Advanced Healthcare Management at Your Fingertips</p>
+                    <button class="btn btn-primary btn-lg">Get Started</button>
+                </div>
+                <div class="col-md-6">
+                    <img src="assets/images/hospital-front.jpg" alt="Hospital" class="img-fluid rounded shadow">
+                </div>
+            </div>
+            
+            <!-- Photo Gallery -->
+            <div class="row mt-5">
+                <div class="col-12">
+                    <h2 class="text-center mb-4">Our Facilities</h2>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <img src="assets/images/operation-theater.jpg" class="card-img-top" alt="Operation Theater">
+                        <div class="card-body">
+                            <h5 class="card-title">Modern Operation Theaters</h5>
+                            <p class="card-text">State-of-the-art surgical facilities with advanced equipment</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <img src="assets/images/patient-room.jpg" class="card-img-top" alt="Patient Room">
+                        <div class="card-body">
+                            <h5 class="card-title">Comfortable Patient Rooms</h5>
+                            <p class="card-text">Private rooms with modern amenities for patient comfort</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <img src="assets/images/laboratory.jpg" class="card-img-top" alt="Laboratory">
+                        <div class="card-body">
+                            <h5 class="card-title">Advanced Laboratory</h5>
+                            <p class="card-text">Equipped with latest diagnostic and testing equipment</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        /* Hero Section Styles */
+        .hero-section {
+            position: relative;
+            padding: 80px 0 60px;
+            background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)), url('assets/images/hero-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            margin-top: 0; /* Remove any top margin */
+        }
+
+        .hero-section h1 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-section .lead {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .hero-section img {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .hero-section img:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Card Styles */
+        .card {
+            transition: transform 0.3s ease;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-img-top {
+            height: 200px;
+            object-fit: cover;
+        }
+    </style>
+
+    <!-- Services Section -->
+    <section id="services" class="section-padding bg-light">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-4">Our Services</h2>
+                <p class="lead text-muted">Comprehensive Healthcare Solutions Under One Roof</p>
+            </div>
+            
+            <!-- Primary Services -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-4 mb-4">
+                    <div class="service-card bg-white p-4 rounded shadow-sm h-100 text-center">
+                        <div class="service-icon-wrapper mb-4">
+                            <i class="fas fa-user-md fa-3x text-primary"></i>
+                        </div>
+                        <h3 class="h4 mb-3">Expert Consultation</h3>
+                        <p class="text-muted mb-3">Access to qualified specialists across multiple disciplines with years of experience</p>
+                        <ul class="list-unstyled text-start">
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Cardiology</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Orthopedics</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Pediatrics</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Neurology</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <div class="service-card bg-white p-4 rounded shadow-sm h-100 text-center">
+                        <div class="service-icon-wrapper mb-4">
+                            <i class="fas fa-heartbeat fa-3x text-danger"></i>
+                        </div>
+                        <h3 class="h4 mb-3">Emergency Care</h3>
+                        <p class="text-muted mb-3">24/7 emergency medical services with rapid response teams</p>
+                        <ul class="list-unstyled text-start">
+                            <li><i class="fas fa-check-circle text-success me-2"></i>24/7 Emergency Room</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Critical Care Units</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Ambulance Services</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Trauma Care</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <div class="service-card bg-white p-4 rounded shadow-sm h-100 text-center">
+                        <div class="service-icon-wrapper mb-4">
+                            <i class="fas fa-flask fa-3x text-info"></i>
+                        </div>
+                        <h3 class="h4 mb-3">Diagnostics</h3>
+                        <p class="text-muted mb-3">State-of-the-art diagnostic and laboratory services</p>
+                        <ul class="list-unstyled text-start">
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Advanced Lab Tests</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Imaging Services</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Pathology</li>
+                            <li><i class="fas fa-check-circle text-success me-2"></i>Quick Results</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Services -->
+            <div class="row g-4">
+                <div class="col-md-3 mb-4">
+                    <div class="service-card bg-white p-3 rounded shadow-sm text-center">
+                        <i class="fas fa-procedures text-warning mb-3"></i>
+                        <h4 class="h5">Surgery</h4>
+                        <p class="small text-muted">Advanced surgical procedures with modern equipment</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 mb-4">
+                    <div class="service-card bg-white p-3 rounded shadow-sm text-center">
+                        <i class="fas fa-pills text-success mb-3"></i>
+                        <h4 class="h5">Pharmacy</h4>
+                        <p class="small text-muted">24/7 pharmacy with all essential medications</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 mb-4">
+                    <div class="service-card bg-white p-3 rounded shadow-sm text-center">
+                        <i class="fas fa-wheelchair text-primary mb-3"></i>
+                        <h4 class="h5">Rehabilitation</h4>
+                        <p class="small text-muted">Physical therapy and rehabilitation services</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 mb-4">
+                    <div class="service-card bg-white p-3 rounded shadow-sm text-center">
+                        <i class="fas fa-tooth text-info mb-3"></i>
+                        <h4 class="h5">Dental Care</h4>
+                        <p class="small text-muted">Complete dental care and oral surgery</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Service Features -->
+            <div class="row mt-5">
+                <div class="col-12">
+                    <div class="bg-white p-4 rounded shadow-sm">
+                        <div class="row text-center">
+                            <div class="col-md-3 mb-3">
+                                <i class="fas fa-clock text-primary mb-2"></i>
+                                <h5>24/7 Service</h5>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <i class="fas fa-user-nurse text-success mb-2"></i>
+                                <h5>Expert Staff</h5>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <i class="fas fa-rupee-sign text-info mb-2"></i>
+                                <h5>Affordable Care</h5>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <i class="fas fa-headset text-warning mb-2"></i>
+                                <h5>24/7 Support</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section-padding bg-light">
+        <div class="container">
+            <div class="row align-items-center mb-5">
+                <div class="col-md-6">
+                    <img src="assets/images/about-hospital.jpg" alt="About Hospital" class="img-fluid rounded shadow-lg mb-4">
+                </div>
+                <div class="col-md-6">
+                    <h2>About LHMS</h2>
+                    <p class="lead">Providing Quality Healthcare Services</p>
+                    <p>Our hospital management system streamlines healthcare delivery through innovative technology and dedicated staff. We focus on patient care, efficient administration, and modern medical practices.</p>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check-circle text-success"></i> State-of-the-art facilities</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Experienced medical professionals</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Patient-centered care</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Modern technology integration</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Team Photos -->
+            <div class="row mt-5">
+                <div class="col-12">
+                    <h3 class="text-center mb-4">Our Medical Team</h3>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="team-member text-center">
+                        <img src="assets/images/doctor1.jpg" alt="Dr. Rajesh Kumar" class="img-fluid rounded-circle mb-3 shadow">
+                        <h5>Dr. Rajesh Kumar</h5>
+                        <p class="text-muted">Chief Medical Officer</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="team-member text-center">
+                        <img src="assets/images/doctor2.jpg" alt="Dr. Priya Verma" class="img-fluid rounded-circle mb-3 shadow">
+                        <h5>Dr. Priya Verma</h5>
+                        <p class="text-muted">Head of Surgery</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="team-member text-center">
+                        <img src="assets/images/doctor3.jpg" alt="Dr. Anjali Singh" class="img-fluid rounded-circle mb-3 shadow">
+                        <h5>Dr. Amit Desai</h5>
+                        <p class="text-muted">Head of Pediatrics</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="team-member text-center">
+                        <img src="assets/images/doctor4.jpg" alt="Dr. Amit Desai" class="img-fluid rounded-circle mb-3 shadow">
+                        <h5>Dr. Anjali singh</h5>
+                        <p class="text-muted">Head of Cardiology</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Certifications and Awards -->
+            <div class="row mt-5">
+                <div class="col-12">
+                    <h3 class="text-center mb-4">Our Certifications & Awards</h3>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body text-center">
+                            <img src="assets/images/certification1.jpg" alt="JCI Certification" class="img-fluid mb-3" style="max-height: 100px;">
+                            <h5>JCI Accreditation</h5>
+                            <p class="text-muted">Joint Commission International Gold Seal of Approval® for Hospital Accreditation</p>
+                            <div class="badge bg-primary mb-2">2023-2026</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body text-center">
+                            <img src="assets/images/certification2.jpg" alt="NABH Certification" class="img-fluid mb-3" style="max-height: 100px;">
+                            <h5>NABH Accreditation</h5>
+                            <p class="text-muted">National Accreditation Board for Hospitals & Healthcare Providers</p>
+                            <div class="badge bg-success mb-2">Platinum Status</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body text-center">
+                            <img src="assets/images/award1.jpg" alt="Best Hospital Award" class="img-fluid mb-3" style="max-height: 100px;">
+                            <h5>Excellence in Healthcare</h5>
+                            <p class="text-muted">Times Healthcare Survey - Best Multi-Specialty Hospital</p>
+                            <div class="badge bg-warning text-dark mb-2">2023 Winner</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body text-center">
+                            <img src="assets/images/award2.jpg" alt="Digital Innovation Award" class="img-fluid mb-3" style="max-height: 100px;">
+                            <h5>Digital Innovation Award</h5>
+                            <p class="text-muted">Healthcare Technology Innovation Awards</p>
+                            <div class="badge bg-info mb-2">2023 Gold</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Certifications -->
+            <div class="row mt-4">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title border-bottom pb-3">Quality Certifications</h5>
+                            <ul class="list-unstyled">
+                                <li class="mb-3">
+                                    <i class="fas fa-certificate text-success me-2"></i>
+                                    ISO 9001:2015 Quality Management
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas fa-certificate text-success me-2"></i>
+                                    ISO 14001:2015 Environmental Management
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas fa-certificate text-success me-2"></i>
+                                    ISO 27001:2013 Information Security
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title border-bottom pb-3">Recent Awards</h5>
+                            <ul class="list-unstyled">
+                                <li class="mb-3">
+                                    <i class="fas fa-trophy text-warning me-2"></i>
+                                    Best Patient Safety Initiative 2023
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas fa-trophy text-warning me-2"></i>
+                                    Healthcare Leadership Award 2023
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas fa-trophy text-warning me-2"></i>
+                                    Green Hospital Award 2022
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title border-bottom pb-3">Research Recognition</h5>
+                            <ul class="list-unstyled">
+                                <li class="mb-3">
+                                    <i class="fas fa-star text-primary me-2"></i>
+                                    Medical Research Excellence Award 2023
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas fa-star text-primary me-2"></i>
+                                    Clinical Trial Center of Excellence
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas fa-star text-primary me-2"></i>
+                                    Innovation in Healthcare Delivery 2023
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievement Statistics -->
+            <div class="row mt-4 mb-5">
+                <div class="col-12">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-3 mb-3">
+                                    <h2 class="text-primary"><i class="fas fa-award me-2"></i>50+</h2>
+                                    <p class="text-muted mb-0">International Awards</p>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <h2 class="text-success"><i class="fas fa-certificate me-2"></i>25+</h2>
+                                    <p class="text-muted mb-0">Quality Certifications</p>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <h2 class="text-info"><i class="fas fa-microscope me-2"></i>100+</h2>
+                                    <p class="text-muted mb-0">Research Papers</p>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <h2 class="text-warning"><i class="fas fa-users me-2"></i>1M+</h2>
+                                    <p class="text-muted mb-0">Patients Served</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section-padding">
+        <div class="container">
+            <h2 class="text-center mb-5">Contact Us</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <form class="contact-form">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" placeholder="Your Name">
+                        </div>
+                        <div class="mb-3">
+                            <input type="email" class="form-control" placeholder="Your Email">
+                        </div>
+                        <div class="mb-3">
+                            <textarea class="form-control" rows="5" placeholder="Your Message"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Send Message</button>
+                    </form>
+                </div>
+                <div class="col-md-6">
+                    <div class="contact-info">
+                        <h3>Get in Touch</h3>
+                        <p><i class="fas fa-map-marker-alt"></i> Lifeline Hospital kalyanpur, Lucknow, India</p>
+                        <p><i class="fas fa-phone"></i> +91 964 838 8643</p>
+                        <p><i class="fas fa-envelope"></i> hospitalcare12@gmail.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-light">
+        <div class="container py-5">
+            <div class="row g-4">
+                <!-- Company Info -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="footer-content">
+                        <h4 class="mb-4"><i class="fas fa-hospital-alt me-2"></i>LHMS</h4>
+                        <p class="mb-4">Advanced Healthcare Management System providing quality medical services.</p>
+                        <div class="social-links mb-4">
+                            <a href="https://facebook.com" target="_blank" class="btn btn-outline-light btn-floating me-2">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="https://twitter.com" target="_blank" class="btn btn-outline-light btn-floating me-2">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="https://linkedin.com" target="_blank" class="btn btn-outline-light btn-floating me-2">
+                                <i class="fab fa-linkedin-in"></i>
+                            </a>
+                            <a href="https://instagram.com" target="_blank" class="btn btn-outline-light btn-floating me-2">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="footer-content">
+                        <h5 class="mb-4 text-primary">Quick Links & Services</h5>
+                        <div class="row">
+                            <div class="col-6">
+                                <ul class="list-unstyled footer-links">
+                                    <li class="mb-2"><a href="#home" class="text-light text-decoration-none">
+                                        <i class="fas fa-chevron-right me-2 small"></i>Home</a></li>
+                                    <li class="mb-2"><a href="#services" class="text-light text-decoration-none">
+                                        <i class="fas fa-chevron-right me-2 small"></i>Services</a></li>
+                                    <li class="mb-2"><a href="#about" class="text-light text-decoration-none">
+                                        <i class="fas fa-chevron-right me-2 small"></i>About</a></li>
+                                    <li class="mb-2"><a href="#contact" class="text-light text-decoration-none">
+                                        <i class="fas fa-chevron-right me-2 small"></i>Contact</a></li>
+                                </ul>
+                            </div>
+                            <div class="col-6">
+                                <ul class="list-unstyled footer-links">
+                                    <li class="mb-2"><a href="#" class="text-light text-decoration-none">
+                                        <i class="fas fa-user-md me-2"></i>Find Doctor</a></li>
+                                    <li class="mb-2"><a href="#" class="text-light text-decoration-none">
+                                        <i class="fas fa-calendar-check me-2"></i>Appointment</a></li>
+                                    <li class="mb-2"><a href="#" class="text-light text-decoration-none">
+                                        <i class="fas fa-flask me-2"></i>Lab Tests</a></li>
+                                    <li class="mb-2"><a href="#" class="text-light text-decoration-none">
+                                        <i class="fas fa-ambulance me-2"></i>Emergency</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="col-lg-4 col-md-12">
+                    <div class="footer-content">
+                        <h5 class="mb-4 text-primary">Contact Info</h5>
+                        <ul class="list-unstyled footer-links">
+                            <li class="mb-3"><i class="fas fa-map-marker-alt me-2"></i>Lifeline Hospital kalyanpur, Lucknow, India</li>
+                            <li class="mb-3"><i class="fas fa-phone me-2"></i><a href="tel:+919648388643" class="text-light text-decoration-none">+91 964 838 8643</a></li>
+                            <li class="mb-3"><i class="fas fa-envelope me-2"></i><a href="mailto:Hospitalcare12@gmail.com" class="text-light text-decoration-none">hospitalcare12@gmail.com</a></li>
+                            <li class="mb-3"><i class="fas fa-clock me-2"></i>24/7 Emergency Services</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Bottom -->
+        <div class="footer-bottom py-3" style="background-color: rgba(0, 0, 0, 0.2);">
+            <div class="container text-center">
+                <span class="copyright-text">© 2024-2025 Hospital Management System. All rights reserved.</span>
+                <div class="mt-2">Developed with <i class="fas fa-heart text-danger"></i> by LHMS Team</div>
+                <div class="mt-2">
+                    <a href="#" class="text-light text-decoration-none me-3 footer-link">Privacy Policy</a>
+                    <a href="#" class="text-light text-decoration-none me-3 footer-link">Terms of Service</a>
+                    <a href="#" class="text-light text-decoration-none footer-link">Sitemap</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Login</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-danger" id="loginError" style="display: none;"></div>
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" id="loginUsername" required>
+                            <small class="text-muted">Use the username provided during registration</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="loginPassword" required>
+                            <small class="text-muted">Use the password provided during registration</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Login As</label>
+                            <select class="form-select" id="loginUserType" required>
+                                <option value="">Select Role</option>
+                                <option value="admin">Admin</option>
+                                <option value="doctor">Doctor</option>
+                                <option value="patient">Patient</option>
+                                <option value="staff">Staff</option>
+                            </select>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Login</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div class="modal fade" id="registerModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Register</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="registerForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">First Name</label>
+                                <input type="text" class="form-control" id="regFirstName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" class="form-control" id="regLastName" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="regEmail" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="regPhone" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Password</label>
+                                <input type="password" class="form-control" id="regPassword" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Confirm Password</label>
+                                <input type="password" class="form-control" id="regConfirmPassword" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Register As</label>
+                                <select class="form-select" id="regUserType">
+                                    <option value="">Select Role</option>
+                                    <option value="doctor">Doctor</option>
+                                    <option value="patient">Patient</option>
+                                    <option value="staff">Staff</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Additional Fields for Different User Types -->
+                        <div id="doctorFields" class="role-specific-fields" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Specialization</label>
+                                    <select class="form-select" id="doctorSpecialization">
+                                        <option value="">Select Specialization</option>
+                                        <option value="cardiology">Cardiology</option>
+                                        <option value="dermatology">Dermatology</option>
+                                        <option value="neurology">Neurology</option>
+                                        <option value="orthopedics">Orthopedics</option>
+                                        <option value="pediatrics">Pediatrics</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">License Number</label>
+                                    <input type="text" class="form-control" id="doctorLicense">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="patientFields" class="role-specific-fields" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Date of Birth</label>
+                                    <input type="date" class="form-control" id="patientDOB">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Blood Group</label>
+                                    <select class="form-select" id="patientBloodGroup">
+                                        <option value="">Select Blood Group</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="staffFields" class="role-specific-fields" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Department</label>
+                                    <select class="form-select" id="staffDepartment">
+                                        <option value="">Select Department</option>
+                                        <option value="reception">Reception</option>
+                                        <option value="nursing">Nursing</option>
+                                        <option value="pharmacy">Pharmacy</option>
+                                        <option value="laboratory">Laboratory</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Employee ID</label>
+                                    <input type="text" class="form-control" id="staffEmployeeId">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">Register</button>
+                        <div class="text-center mt-3">
+                            <span>Already have an account? </span>
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" data-bs-dismiss="modal">Login here</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Success Modal -->
+    <div class="modal fade" id="registrationSuccessModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Registration Successful!</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <p><strong>Your Login Information:</strong></p>
+                        <p>Username: <span id="generatedUsername" class="font-monospace"></span></p>
+                        <p>Password: The password you entered during registration</p>
+                        <p class="text-danger mb-0">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Please save your username. You will need it to login along with your password.
+                        </p>
+                    </div>
+                    <div class="text-center mt-3">
+                        <button class="btn btn-primary" onclick="window.location.reload()">Proceed to Login</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="src/app.js"></script>
+
+    <!-- Healthcare Chatbot -->
+    <div class="chat-widget">
+        <button class="chat-button" id="chatToggle">
+            <i class="fas fa-comment-medical fa-lg"></i>
+        </button>
+        <div class="chat-container" id="chatContainer">
+            <div class="chat-header">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-robot me-2"></i>
+                    <span>LHMS AI Assistant</span>
+                </div>
+                <div class="d-flex align-items-center">
+                    <button class="feature-btn me-2" id="voiceToggle" title="Voice Input">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button class="feature-btn me-2" id="translateToggle" title="Translate">
+                        <i class="fas fa-language"></i>
+                    </button>
+                    <button class="btn-close btn-close-white" id="chatClose"></button>
+                </div>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-features">
+                <button class="feature-btn" onclick="clearChat()">
+                    <i class="fas fa-trash-alt me-1"></i> Clear Chat
+                </button>
+                <button class="feature-btn" onclick="toggleVoiceOutput()">
+                    <i class="fas fa-volume-up me-1"></i> Voice Output
+                </button>
+                <button class="feature-btn" onclick="downloadChat()">
+                    <i class="fas fa-download me-1"></i> Save Chat
+                </button>
+            </div>
+            <div class="quick-replies" id="quickReplies"></div>
+            <div class="chat-input-container">
+                <button class="feature-btn" id="attachFile">
+                    <i class="fas fa-paperclip"></i>
+                </button>
+                <input type="text" class="chat-input" id="chatInput" 
+                       placeholder="Type your message or question...">
+                <button class="feature-btn" id="emojiToggle">
+                    <i class="fas fa-smile"></i>
+                </button>
+                <button class="btn btn-primary rounded-circle" id="sendMessage">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot JavaScript -->
+    <script>
+        // Move isRecording declaration to the top level
+        let isRecording = false;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Remove the isRecording declaration from here since it's now at top level
+            const chatToggle = document.getElementById('chatToggle');
+            const chatContainer = document.getElementById('chatContainer');
+            const chatClose = document.getElementById('chatClose');
+            const chatInput = document.getElementById('chatInput');
+            const sendMessage = document.getElementById('sendMessage');
+            const chatMessages = document.getElementById('chatMessages');
+            const quickReplies = document.getElementById('quickReplies');
+
+            // Session management
+            let sessionId = localStorage.getItem('chatSessionId') || Date.now().toString();
+            let currentLanguage = localStorage.getItem('chatLanguage') || 'en';
+            localStorage.setItem('chatSessionId', sessionId);
+            localStorage.setItem('chatLanguage', currentLanguage);
+
+            // Voice recording state
+            let mediaRecorder = null;
+            let audioChunks = [];
+
+            
+
+            // Registration form role-specific fields toggle
+            const regUserType = document.getElementById('regUserType');
+            const roleSpecificFields = document.querySelectorAll('.role-specific-fields');
+
+            regUserType.addEventListener('change', function() {
+                // Hide all role-specific fields
+                roleSpecificFields.forEach(field => field.style.display = 'none');
+
+                // Show selected role fields
+                const selectedRole = this.value;
+                if (selectedRole) {
+                    document.getElementById(`${selectedRole}Fields`).style.display = 'block';
+                }
+            });
+
+            // Registration form submission
+            const registerForm = document.getElementById('registerForm');
+            registerForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Validate passwords match
+                const password = document.getElementById('regPassword').value;
+                const confirmPassword = document.getElementById('regConfirmPassword').value;
+                
+                if (password !== confirmPassword) {
+                    alert('Passwords do not match!');
+                    return;
+                }
+
+                // Password validation
+                const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+                if (!passwordRegex.test(password)) {
+                    alert('Password must contain at least 8 characters, including uppercase, lowercase, number and special character!');
+                    return;
+                }
+                
+                // Get form data
+                const formData = {
+                    firstName: document.getElementById('regFirstName').value,
+                    lastName: document.getElementById('regLastName').value,
+                    email: document.getElementById('regEmail').value,
+                    phone: document.getElementById('regPhone').value,
+                    password: password,
+                    userType: document.getElementById('regUserType').value
+                };
+
+                // Generate username (firstname.lastname + random 4 digits)
+                const randomNum = Math.floor(1000 + Math.random() * 9000);
+                formData.username = `${formData.firstName.toLowerCase()}.${formData.lastName.toLowerCase()}${randomNum}`;
+                
+                // Add role-specific data
+                switch(formData.userType) {
+                    case 'doctor':
+                        formData.specialization = document.getElementById('doctorSpecialization').value;
+                        formData.licenseNumber = document.getElementById('doctorLicense').value;
+                        
+                        // Add doctor to admin panel's doctors list
+                        const doctors = JSON.parse(localStorage.getItem('doctors') || '[]');
+                        const newDoctor = {
+                            id: 'DOC' + (doctors.length + 1).toString().padStart(3, '0'),
+                            name: `Dr. ${formData.firstName} ${formData.lastName}`,
+                            specialization: formData.specialization,
+                            contact: formData.phone,
+                            email: formData.email,
+                            licenseNumber: formData.licenseNumber,
+                            status: 'active',
+                            experience: '0 years',
+                            qualification: 'MBBS',
+                            availableDays: 'Mon-Sat',
+                            consultationFee: '1000'
+                        };
+                        doctors.push(newDoctor);
+                        localStorage.setItem('doctors', JSON.stringify(doctors));
+                        break;
+                    case 'patient':
+                        formData.dateOfBirth = document.getElementById('patientDOB').value;
+                        formData.bloodGroup = document.getElementById('patientBloodGroup').value;
+                        break;
+                    case 'staff':
+                        formData.department = document.getElementById('staffDepartment').value;
+                        formData.employeeId = document.getElementById('staffEmployeeId').value;
+                        break;
+                }
+                
+                try {
+                    // Store user data (in a real application, this would be sent to a server)
+                    const users = JSON.parse(localStorage.getItem('users') || '[]');
+                    users.push(formData);
+                    localStorage.setItem('users', JSON.stringify(users));
+                    
+                    // Hide registration modal
+                    bootstrap.Modal.getInstance(document.getElementById('registerModal')).hide();
+                    
+                    // Show success modal with login credentials
+                    document.getElementById('generatedUsername').textContent = formData.username;
+                    new bootstrap.Modal(document.getElementById('registrationSuccessModal')).show();
+                } catch (error) {
+                    console.error('Registration error:', error);
+                    alert('Registration failed. Please try again.');
+                }
+            });
+
+            // Login form submission
+            const loginForm = document.getElementById('loginForm');
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('loginUsername').value;
+                const password = document.getElementById('loginPassword').value;
+                const userType = document.getElementById('loginUserType').value;
+                
+                // Admin validation (keep existing admin logic)
+                if (userType === 'admin') {
+                    if (username === 'admin' && password === 'admin@123') {
+                        // Create admin user object
+                        const adminUser = {
+                            user_type: 'admin',
+                            username: 'admin',
+                            name: 'System Administrator'
+                        };
+                        
+                        // Store admin info
+                        localStorage.setItem('token', 'admin_token');
+                        localStorage.setItem('user', JSON.stringify(adminUser));
+                        
+                        // Show admin panel selection
+                        const adminPanelHTML = `
+                        <div class="container mt-4">
+                            <div class="row">
+                                <div class="col-12 mb-4">
+                                    <h2>Welcome System Administrator</h2>
+                                    <div class="alert alert-info">
+                                        <strong>Admin Credentials:</strong><br>
+                                        Username: admin<br>
+                                        Password: admin@123<br><br>
+                                        Please change these default credentials for security.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Admin Panel</h5>
+                                            <p class="card-text">Manage system settings and users</p>
+                                            <button class="btn btn-primary" onclick="switchPanel('admin')">Access Panel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Doctor Panel</h5>
+                                            <p class="card-text">View doctor's interface</p>
+                                            <button class="btn btn-primary" onclick="switchPanel('doctor')">Access Panel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Patient Panel</h5>
+                                            <p class="card-text">View patient's interface</p>
+                                            <button class="btn btn-primary" onclick="switchPanel('patient')">Access Panel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Staff Panel</h5>
+                                            <p class="card-text">View staff's interface</p>
+                                            <button class="btn btn-primary" onclick="switchPanel('staff')">Access Panel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                        
+                        document.body.innerHTML = '';
+                        const adminPanelDiv = document.createElement('div');
+                        adminPanelDiv.id = 'adminPanelSelection';
+                        adminPanelDiv.innerHTML = adminPanelHTML;
+                        document.body.appendChild(adminPanelDiv);
+                        
+                        // Hide login modal
+                        bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide();
+                        return;
+                    } else {
+                        // Show error for invalid admin credentials
+                        const errorDiv = document.getElementById('loginError');
+                        errorDiv.textContent = 'Invalid admin credentials. Please try again.';
+                        errorDiv.style.display = 'block';
+                        return;
+                    }
+                }
+                
+                // Get stored users
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const user = users.find(u => 
+                    u.username === username && 
+                    u.password === password && 
+                    u.userType === userType
+                );
+                
+                if (user) {
+                    // Store user info
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    
+                    // Redirect based on user type
+                    switch(user.userType) {
+                        case 'doctor':
+                            window.location.href = './panels/doctor-panel.html';
+                            break;
+                        case 'patient':
+                            window.location.href = './panels/patient-panel.html';
+                            break;
+                        case 'staff':
+                            window.location.href = './panels/staff-panel.html';
+                            break;
+                    }
+                } else {
+                    // Show error message
+                    const errorDiv = document.getElementById('loginError');
+                    errorDiv.textContent = 'Invalid credentials. Please check your username and password.';
+                    errorDiv.style.display = 'block';
+                }
+            });
+
+            // Add panel switching function
+            window.switchPanel = function(panelType) {
+                switch(panelType) {
+                    case 'admin':
+                        window.location.href = './panels/admin-panel.html';
+                        break;
+                    case 'doctor':
+                        window.location.href = './panels/doctor-panel.html';
+                        break;
+                    case 'patient':
+                        window.location.href = './panels/patient-panel.html';
+                        break;
+                    case 'staff':
+                        window.location.href = './panels/staff-panel.html';
+                        break;
+                }
+            };
+
+            // Add reconnection functionality
+            let reconnectAttempts = 0;
+            const maxReconnectAttempts = 3;
+
+            async function checkServerConnection() {
+                try {
+                    const response = await fetch('http://localhost:3000/api/supported-languages');
+                    if (response.ok) {
+                        reconnectAttempts = 0;
+                        return true;
+                    }
+                } catch (error) {
+                    console.error('Server connection error:', error);
+                }
+                return false;
+            }
+
+            async function reconnectToServer() {
+                if (reconnectAttempts >= maxReconnectAttempts) {
+                    addBotMessage("Unable to connect to the server. Please try again later or contact support.");
+                    return false;
+                }
+
+                reconnectAttempts++;
+                addBotMessage("Attempting to reconnect to server...");
+                
+                const connected = await checkServerConnection();
+                if (connected) {
+                    addBotMessage("Successfully reconnected! How can I help you?");
+                    showQuickReplies(initialQuickReplies);
+                    return true;
+                }
+
+                setTimeout(reconnectToServer, 5000); // Try again in 5 seconds
+                return false;
+            }
+
+            // Add retry button functionality
+            quickReplies.addEventListener('click', async (e) => {
+                if (e.target.textContent === 'Try Again') {
+                    await reconnectToServer();
+                } else if (e.target.textContent === 'Contact Support') {
+                    window.location.href = '#contact';
+                    chatContainer.style.display = 'none';
+                }
+            });
+
+            // Add feedback buttons
+            function addFeedbackButtons(messageDiv) {
+                const feedbackDiv = document.createElement('div');
+                feedbackDiv.className = 'feedback-buttons';
+                
+                const helpfulBtn = document.createElement('button');
+                helpfulBtn.className = 'btn btn-sm btn-outline-success me-2';
+                helpfulBtn.innerHTML = '<i class="fas fa-thumbs-up"></i>';
+                
+                const notHelpfulBtn = document.createElement('button');
+                notHelpfulBtn.className = 'btn btn-sm btn-outline-danger';
+                notHelpfulBtn.innerHTML = '<i class="fas fa-thumbs-down"></i>';
+                
+                [helpfulBtn, notHelpfulBtn].forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        feedbackDiv.innerHTML = '<small class="text-muted">Thank you for your feedback!</small>';
+                        setTimeout(() => feedbackDiv.remove(), 2000);
+                    });
+                });
+                
+                feedbackDiv.appendChild(helpfulBtn);
+                feedbackDiv.appendChild(notHelpfulBtn);
+                messageDiv.appendChild(feedbackDiv);
+            }
+
+            // Add suggestions based on common queries
+            function showSuggestions(input) {
+                const suggestions = [
+                    'Book an appointment with',
+                    'Find a doctor for',
+                    'What are the visiting hours',
+                    'How do I access my medical records',
+                    'Is there parking available',
+                    'What insurance do you accept'
+                ];
+                
+                const matchingSuggestions = suggestions.filter(s => 
+                    s.toLowerCase().startsWith(input.toLowerCase())
+                );
+                
+                if (matchingSuggestions.length > 0 && input.length > 2) {
+                    const suggestionDiv = document.createElement('div');
+                    suggestionDiv.className = 'suggestions';
+                    
+                    matchingSuggestions.forEach(suggestion => {
+                        const suggestionItem = document.createElement('div');
+                        suggestionItem.className = 'suggestion-item';
+                        suggestionItem.textContent = suggestion;
+                        suggestionItem.addEventListener('click', () => {
+                            chatInput.value = suggestion;
+                            suggestionDiv.remove();
+                        });
+                        suggestionDiv.appendChild(suggestionItem);
+                    });
+                    
+                    const existingSuggestions = document.querySelector('.suggestions');
+                    if (existingSuggestions) {
+                        existingSuggestions.remove();
+                    }
+                    
+                    chatInput.parentNode.appendChild(suggestionDiv);
+                }
+            }
+
+            // Add chat history
+            function saveChatHistory(message, type) {
+                const history = JSON.parse(localStorage.getItem('chatHistory') || '[]');
+                history.push({
+                    message,
+                    type,
+                    timestamp: new Date().toISOString()
+                });
+                localStorage.setItem('chatHistory', JSON.stringify(history));
+            }
+
+            // Load chat history
+            function loadChatHistory() {
+                const history = JSON.parse(localStorage.getItem('chatHistory') || '[]');
+                history.forEach(item => {
+                    if (item.type === 'user') {
+                        addUserMessage(item.message);
+                    } else {
+                        addBotMessage(item.message);
+                    }
+                });
+            }
+
+            // Clear chat history
+            const clearButton = document.createElement('button');
+            clearButton.className = 'btn btn-sm btn-outline-danger clear-history';
+            clearButton.innerHTML = '<i class="fas fa-trash"></i> Clear History';
+            clearButton.addEventListener('click', () => {
+                if (confirm('Are you sure you want to clear chat history?')) {
+                    localStorage.removeItem('chatHistory');
+                    chatMessages.innerHTML = '';
+                    addBotMessage("Hello! I'm your LHMS AI healthcare assistant. How can I help you today?");
+                }
+            });
+            document.querySelector('.chat-header').appendChild(clearButton);
+
+            // Add more styles
+            const additionalStyle = document.createElement('style');
+            additionalStyle.textContent = `
+                .voice-btn {
+                    margin-right: 10px;
+                    border-radius: 50%;
+                    width: 40px;
+                    height: 40px;
+                    padding: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+                
+                .feedback-buttons {
+                    margin-top: 5px;
+                    text-align: right;
+                }
+                
+                .suggestions {
+                    position: absolute;
+                    bottom: 100%;
+                    left: 0;
+                    right: 0;
+                    background: white;
+                    border: 1px solid #ddd;
+                    border-radius: 5px;
+                    max-height: 150px;
+                    overflow-y: auto;
+                }
+                
+                .suggestion-item {
+                    padding: 8px 15px;
+                    cursor: pointer;
+                }
+                
+                .suggestion-item:hover {
+                    background: #f8f9fa;
+                }
+                
+                .clear-history {
+                    margin-left: auto;
+                    margin-right: 10px;
+                }
+                
+                @media (max-width: 768px) {
+                    .chat-container {
+                        width: 100%;
+                        right: 0;
+                        border-radius: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(additionalStyle);
+
+            // Initialize
+            document.addEventListener('DOMContentLoaded', () => {
+                loadChatHistory();
+                chatInput.addEventListener('input', (e) => showSuggestions(e.target.value));
+            });
+        });
+    </script>
+
+    <!-- Add this script before the closing body tag -->
+    <script>
+        // Auto show banner after 2 seconds
+        setTimeout(function() {
+            document.getElementById('topBanner').style.display = 'block';
+        }, 2000);
+
+        // Dynamic copyright year
+        document.addEventListener('DOMContentLoaded', function() {
+            const startYear = 2024;
+            const currentYear = new Date().getFullYear();
+            const yearDisplay = startYear === currentYear ? startYear : `${startYear}-${currentYear}`;
+            document.querySelector('.copyright-text').innerHTML = 
+                `© ${yearDisplay} Hospital Management System. All rights reserved.`;
+        });
+    </script>
+
+    <!-- Add this script before the closing body tag -->
+    <script>
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const userType = document.getElementById('loginUserType').value;
+
+            // Simple demo login
+            if (username && password && userType) {
+                // Redirect based on user type
+                switch(userType) {
+                    case 'admin':
+                        window.location.href = 'panels/admin-panel.html';
+                        break;
+                    case 'doctor':
+                        window.location.href = 'panels/doctor-panel.html';
+                        break;
+                    case 'patient':
+                        window.location.href = 'panels/patient-panel.html';
+                        break;
+                    case 'staff':
+                        window.location.href = 'panels/staff-panel.html';
+                        break;
+                }
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+                document.getElementById('loginError').textContent = 'Please fill in all fields';
+            }
+        });
+    </script>
+</body>
+</html> 
